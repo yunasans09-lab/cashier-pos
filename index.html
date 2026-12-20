@@ -1,300 +1,284 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام كاشير الكاميرا</title>
-    <script src="https://unpkg.com/html5-qrcode"></script>
-    <style>
-        * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-        body { margin: 0; padding: 15px; background: #f0f2f5; color: #222; }
-        .container { max-width: 500px; margin: auto; }
-        h2 { text-align: center; margin-bottom: 10px; color: #1a73e8; }
-        .card { background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 15px; }
-        #reader { width: 100%; border-radius: 8px; overflow: hidden; background: #000; }
-        .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 8px; }
-        .btn-primary { background: #1a73e8; color: #fff; }
-        .btn-success { background: #28a745; color: #fff; }
-        .btn-danger { background: #dc3545; color: #fff; }
-        .btn-secondary { background: #6c757d; color: #fff; }
-        .btn-sm { width: auto; padding: 5px 10px; font-size: 14px; margin: 0 2px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border-bottom: 1px solid #eee; padding: 10px 5px; text-align: center; font-size: 14px; }
-        th { background: #f8f9fa; color: #555; }
-        .total-box { font-size: 22px; font-weight: bold; text-align: center; color: #28a745; margin: 15px 0; padding: 10px; background: #e8f5e9; border-radius: 8px; }
-        input { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; }
-        .tabs { display: flex; gap: 8px; margin-bottom: 15px; }
-        .tab-btn { flex: 1; padding: 10px; border: none; border-radius: 8px; background: #ddd; font-weight: bold; cursor: pointer; }
-        .tab-btn.active { background: #1a73e8; color: #fff; }
-        .hidden { display: none; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كاشير المبيعات</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 15px; background: #f4f6f9; color: #222; }
+    .container { max-width: 500px; margin: auto; }
+    h2 { text-align: center; margin-bottom: 12px; color: #1a73e8; }
+    .card { background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 15px; }
+    #reader { width: 100%; border-radius: 8px; overflow: hidden; background: #000; }
+    button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+    .btn-primary { background: #1a73e8; color: #fff; }
+    .btn-danger { background: #dc3545; color: #fff; }
+    .btn-success { background: #28a745; color: #fff; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 15px; }
+    .tab-btn { flex: 1; padding: 10px; background: #e0e0e0; color: #333; margin-top: 0; }
+    .tab-btn.active { background: #1a73e8; color: #fff; }
+    input { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { padding: 8px; border-bottom: 1px solid #eee; text-align: center; }
+    th { background: #f8f9fa; }
+    .total-box { font-size: 22px; font-weight: bold; text-align: center; padding: 12px; background: #e8f5e9; color: #1b5e20; border-radius: 8px; margin-top: 12px; }
+    .hidden { display: none; }
+    .del-btn { background: #dc3545; color: white; padding: 4px 8px; border-radius: 5px; font-size: 12px; width: auto; margin: 0; }
+  </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>كاشير المبيعات</h2>
+  <h2>كاشير المبيعات</h2>
 
-    <!-- أزرار التنقل بين الكاشير وإدارة المنتجات -->
-    <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('pos')">شاشة البيع</button>
-        <button class="tab-btn" onclick="switchTab('products')">المنتجات والمخزن</button>
+  <div class="tabs">
+    <button id="tab-pos-btn" class="tab-btn active" onclick="switchTab('pos')">شاشة البيع</button>
+    <button id="tab-inv-btn" class="tab-btn" onclick="switchTab('inv')">المنتجات والمخزن</button>
+  </div>
+
+  <!-- شاشة البيع -->
+  <div id="pos-section">
+    <div class="card">
+      <div id="reader"></div>
+      <button id="cam-btn" class="btn-primary" onclick="toggleCamera()">تشغيل الكاميرا للمسح</button>
     </div>
 
-    <!-- القسم الأول: شاشة البيع والكاميرا -->
-    <div id="pos-section">
-        <div class="card">
-            <div id="reader"></div>
-            <button id="start-cam-btn" class="btn btn-primary" onclick="startCamera()">تشغيل الكاميرا للمسح</button>
-            <button id="stop-cam-btn" class="btn btn-danger hidden" onclick="stopCamera()">إيقاف الكاميرا</button>
-        </div>
+    <div class="card">
+      <h3 style="margin-top:0;">الفاتورة الحالية</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>المنتج</th>
+            <th>السعر</th>
+            <th>الكمية</th>
+            <th>المجموع</th>
+            <th>حذف</th>
+          </tr>
+        </thead>
+        <tbody id="cart-body"></tbody>
+      </table>
+      <div class="total-box">المجموع: <span id="grand-total">0</span></div>
+      <button class="btn-success" onclick="checkout()">إتمام البيع / فاتورة جديدة</button>
+    </div>
+  </div>
 
-        <div class="card">
-            <h3 style="margin-top:0;">الفاتورة الحالية</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>المنتج</th>
-                        <th>السعر</th>
-                        <th>الكمية</th>
-                        <th>المجموع</th>
-                        <th>حذف</th>
-                    </tr>
-                </thead>
-                <tbody id="cart-body"></tbody>
-            </table>
-
-            <div class="total-box">المجموع: <span id="grand-total">0</span></div>
-
-            <button class="btn btn-success" onclick="completeSale()">إتمام البيع / فاتورة جديدة</button>
-        </div>
+  <!-- شاشة إدارة المنتجات -->
+  <div id="inv-section" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0;">إضافة أو تعديل منتج</h3>
+      <input type="text" id="prod-barcode" placeholder="رقم الباركود (امسحه أو اكتبه)">
+      <input type="text" id="prod-name" placeholder="اسم المنتج">
+      <input type="number" id="prod-price" placeholder="السعر">
+      <button class="btn-primary" onclick="saveProduct()">حفظ في قاعدة البيانات</button>
     </div>
 
-    <!-- القسم الثاني: قاعدة بيانات المنتجات -->
-    <div id="products-section" class="hidden">
-        <div class="card">
-            <h3 style="margin-top:0;">إضافة أو تعديل منتج</h3>
-            <input type="text" id="prod-barcode" placeholder="رقم الباركود (امسحه بالكاميرا أو اكتبه)">
-            <input type="text" id="prod-name" placeholder="اسم المنتج">
-            <input type="number" id="prod-price" placeholder="السعر">
-            <button class="btn btn-primary" onclick="saveProduct()">حفظ في قاعدة البيانات</button>
-        </div>
-
-        <div class="card">
-            <h3 style="margin-top:0;">المنتجات المحفوظة (<span id="prod-count">0</span>)</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>الباركود</th>
-                        <th>الاسم</th>
-                        <th>السعر</th>
-                        <th>إجراء</th>
-                    </tr>
-                </thead>
-                <tbody id="products-body"></tbody>
-            </table>
-            <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
-            <button class="btn btn-secondary" onclick="exportDB()">تحميل نسخة احتياطية (JSON)</button>
-        </div>
+    <div class="card">
+      <h3 style="margin-top:0;">المنتجات المحفوظة</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>الباركود</th>
+            <th>الاسم</th>
+            <th>السعر</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="products-list"></tbody>
+      </table>
     </div>
+  </div>
 </div>
 
 <script>
-    // قاعدة البيانات في ذاكرة المتصفح مع بيانات تجريبية أولية
-    let productsDB = JSON.parse(localStorage.getItem('pos_products_db')) || {
-        "628100000001": { name: "بيبسي علبة", price: 500 },
-        "628100000002": { name: "ماء معدني", price: 250 }
-    };
+  let products = JSON.parse(localStorage.getItem('pos_products')) || {
+    "628100000001": { name: "بيبسي", price: 500 },
+    "628100000002": { name: "ماء معدني", price: 250 }
+  };
 
-    let cart = {};
-    let html5QrCode = null;
-    let isPaused = false;
+  let cart = [];
+  let html5QrCode = null;
+  let isScanning = false;
+  let lastScannedCode = "";
+  let lastScanTime = 0;
 
-    function saveDBToStorage() {
-        localStorage.setItem('pos_products_db', JSON.stringify(productsDB));
-        renderProductsTable();
+  function saveToStorage() {
+    localStorage.setItem('pos_products', JSON.stringify(products));
+    renderProducts();
+  }
+
+  function switchTab(tab) {
+    document.getElementById('pos-section').classList.toggle('hidden', tab !== 'pos');
+    document.getElementById('inv-section').classList.toggle('hidden', tab !== 'inv');
+    document.getElementById('tab-pos-btn').classList.toggle('active', tab === 'pos');
+    document.getElementById('tab-inv-btn').classList.toggle('active', tab === 'inv');
+    if (tab === 'inv') renderProducts();
+  }
+
+  function playBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(850, ctx.currentTime);
+      osc.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.12);
+    } catch (e) {}
+  }
+
+  function stopCamera() {
+    if (html5QrCode && isScanning) {
+      return html5QrCode.stop().then(() => {
+        isScanning = false;
+        const btn = document.getElementById('cam-btn');
+        btn.innerText = "تشغيل الكاميرا للمسح";
+        btn.className = "btn-primary";
+      }).catch(() => {
+        isScanning = false;
+      });
+    }
+    return Promise.resolve();
+  }
+
+  function toggleCamera() {
+    const btn = document.getElementById('cam-btn');
+    if (!isScanning) {
+      html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 150 } },
+        onScanSuccess
+      ).then(() => {
+        isScanning = true;
+        btn.innerText = "إيقاف الكاميرا";
+        btn.className = "btn-danger";
+      }).catch(err => {
+        alert("تعذر تشغيل الكاميرا. تأكد من إعطاء صلاحية الكاميرا للمتصفح.");
+      });
+    } else {
+      stopCamera();
+    }
+  }
+
+  function onScanSuccess(decodedText) {
+    const now = Date.now();
+    if (decodedText === lastScannedCode && (now - lastScanTime) < 1800) {
+      return;
+    }
+    lastScannedCode = decodedText;
+    lastScanTime = now;
+
+    if (products[decodedText]) {
+      playBeep();
+      addToCart(decodedText);
+    } else {
+      // إيقاف الكاميرا فوراً قبل عرض رسالة إضافة المنتج لمنع تكرار التنبيه
+      stopCamera().then(() => {
+        setTimeout(() => {
+          if (confirm(`الباركود (${decodedText}) غير مسجل في النظام.\nهل تريد إضافته الآن؟`)) {
+            switchTab('inv');
+            document.getElementById('prod-barcode').value = decodedText;
+            document.getElementById('prod-name').value = "";
+            document.getElementById('prod-price').value = "";
+            document.getElementById('prod-name').focus();
+          }
+        }, 150);
+      });
+    }
+  }
+
+  function addToCart(barcode) {
+    const item = cart.find(i => i.barcode === barcode);
+    if (item) {
+      item.qty += 1;
+    } else {
+      cart.push({
+        barcode: barcode,
+        name: products[barcode].name,
+        price: Number(products[barcode].price),
+        qty: 1
+      });
+    }
+    renderCart();
+  }
+
+  function removeFromCart(index) {
+    cart.splice(index, 1);
+    renderCart();
+  }
+
+  function renderCart() {
+    const tbody = document.getElementById('cart-body');
+    tbody.innerHTML = "";
+    let total = 0;
+
+    cart.forEach((item, index) => {
+      const sub = item.price * item.qty;
+      total += sub;
+      tbody.innerHTML += `
+        <tr>
+          <td>${item.name}</td>
+          <td>${item.price}</td>
+          <td>${item.qty}</td>
+          <td>${sub}</td>
+          <td><button class="del-btn" onclick="removeFromCart(${index})">X</button></td>
+        </tr>
+      `;
+    });
+
+    document.getElementById('grand-total').innerText = total.toLocaleString();
+  }
+
+  function checkout() {
+    if (cart.length === 0) return alert("الفاتورة فارغة!");
+    alert("تم إتمام البيع بنجاح! المجموع: " + document.getElementById('grand-total').innerText);
+    cart = [];
+    renderCart();
+  }
+
+  function saveProduct() {
+    const barcode = document.getElementById('prod-barcode').value.trim();
+    const name = document.getElementById('prod-name').value.trim();
+    const price = Number(document.getElementById('prod-price').value);
+
+    if (!barcode || !name || price <= 0) {
+      return alert("يرجى ملء جميع الحقول بشكل صحيح!");
     }
 
-    // التنقل بين التبويبات
-    function switchTab(tab) {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        if (tab === 'pos') {
-            document.getElementById('pos-section').classList.remove('hidden');
-            document.getElementById('products-section').classList.add('hidden');
-            document.querySelectorAll('.tab-btn')[0].classList.add('active');
-        } else {
-            document.getElementById('pos-section').classList.add('hidden');
-            document.getElementById('products-section').classList.remove('hidden');
-            document.querySelectorAll('.tab-btn')[1].classList.add('active');
-            renderProductsTable();
-        }
+    products[barcode] = { name, price };
+    saveToStorage();
+
+    document.getElementById('prod-barcode').value = "";
+    document.getElementById('prod-name').value = "";
+    document.getElementById('prod-price').value = "";
+    alert("تم حفظ المنتج بنجاح!");
+  }
+
+  function deleteProduct(barcode) {
+    if (confirm("هل أنت متأكد من حذف هذا المنتج؟")) {
+      delete products[barcode];
+      saveToStorage();
     }
+  }
 
-    // صوت تنبيه عند قراءة الباركود
-    function playBeep() {
-        try {
-            const ctx = new (window.AudioContext || window.webkitAudioContext)();
-            const osc = ctx.createOscillator();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(850, ctx.currentTime);
-            osc.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + 0.1);
-        } catch (e) {}
+  function renderProducts() {
+    const list = document.getElementById('products-list');
+    list.innerHTML = "";
+    for (const [barcode, info] of Object.entries(products)) {
+      list.innerHTML += `
+        <tr>
+          <td>${barcode}</td>
+          <td>${info.name}</td>
+          <td>${info.price}</td>
+          <td><button class="del-btn" onclick="deleteProduct('${barcode}')">حذف</button></td>
+        </tr>
+      `;
     }
+  }
 
-    // تشغيل الكاميرا الخلفية
-    function startCamera() {
-        html5QrCode = new Html5Qrcode("reader");
-        html5QrCode.start(
-            { facingMode: "environment" },
-            { fps: 10, qrbox: { width: 250, height: 150 } },
-            onScanSuccess
-        ).then(() => {
-            document.getElementById('start-cam-btn').classList.add('hidden');
-            document.getElementById('stop-cam-btn').classList.remove('hidden');
-        }).catch(err => {
-            alert("تعذر فتح الكاميرا. تأكد من منح الصلاحية للمتصفح: " + err);
-        });
-    }
-
-    function stopCamera() {
-        if (html5QrCode) {
-            html5QrCode.stop().then(() => {
-                document.getElementById('start-cam-btn').classList.remove('hidden');
-                document.getElementById('stop-cam-btn').classList.add('hidden');
-            });
-        }
-    }
-
-    // عند نجاح مسح الباركود
-    function onScanSuccess(barcode) {
-        if (isPaused) return;
-        isPaused = true;
-        playBeep();
-
-        // وضع رقم الباركود في خانة الإضافة تلقائياً لتسهيل تسجيله إن كان جديداً
-        document.getElementById('prod-barcode').value = barcode;
-
-        if (productsDB[barcode]) {
-            addToCart(barcode);
-        } else {
-            if (confirm(`الباركود (${barcode}) غير مسجل في النظام.\nهل تريد إضافته الآن؟`)) {
-                switchTab('products');
-                document.getElementById('prod-name').focus();
-            }
-        }
-
-        // مهلة 1.5 ثانية قبل قراءة الباركود التالي لمنع التكرار بالخطأ
-        setTimeout(() => { isPaused = false; }, 1500);
-    }
-
-    // إضافة للسلة
-    function addToCart(barcode) {
-        const product = productsDB[barcode];
-        if (cart[barcode]) {
-            cart[barcode].qty += 1;
-        } else {
-            cart[barcode] = { name: product.name, price: product.price, qty: 1 };
-        }
-        renderCart();
-    }
-
-    function changeQty(barcode, delta) {
-        if (!cart[barcode]) return;
-        cart[barcode].qty += delta;
-        if (cart[barcode].qty <= 0) delete cart[barcode];
-        renderCart();
-    }
-
-    function renderCart() {
-        const tbody = document.getElementById('cart-body');
-        tbody.innerHTML = '';
-        let total = 0;
-
-        for (let code in cart) {
-            let item = cart[code];
-            let subTotal = item.price * item.qty;
-            total += subTotal;
-            tbody.innerHTML += `
-                <tr>
-                    <td>${item.name}</td>
-                    <td>${item.price}</td>
-                    <td>
-                        <button class="btn btn-sm btn-secondary" onclick="changeQty('${code}', -1)">-</button>
-                        ${item.qty}
-                        <button class="btn btn-sm btn-primary" onclick="changeQty('${code}', 1)">+</button>
-                    </td>
-                    <td>${subTotal}</td>
-                    <td><button class="btn btn-sm btn-danger" onclick="changeQty('${code}', -999)">X</button></td>
-                </tr>
-            `;
-        }
-        document.getElementById('grand-total').innerText = total;
-    }
-
-    function completeSale() {
-        if (Object.keys(cart).length === 0) return alert("الفاتورة فارغة!");
-        alert("تم إتمام الفاتورة بنجاح! المجموع: " + document.getElementById('grand-total').innerText);
-        cart = {};
-        renderCart();
-    }
-
-    // حفظ منتج في قاعدة البيانات
-    function saveProduct() {
-        const barcode = document.getElementById('prod-barcode').value.trim();
-        const name = document.getElementById('prod-name').value.trim();
-        const price = parseFloat(document.getElementById('prod-price').value);
-
-        if (!barcode || !name || isNaN(price)) {
-            return alert("يرجى إدخال الباركود واسم المنتج والسعر بشكل صحيح.");
-        }
-
-        productsDB[barcode] = { name: name, price: price };
-        saveDBToStorage();
-
-        document.getElementById('prod-barcode').value = '';
-        document.getElementById('prod-name').value = '';
-        document.getElementById('prod-price').value = '';
-        alert("تم حفظ المنتج بنجاح!");
-    }
-
-    function deleteProduct(barcode) {
-        if (confirm("هل أنت متأكد من حذف هذا المنتج؟")) {
-            delete productsDB[barcode];
-            saveDBToStorage();
-        }
-    }
-
-    function renderProductsTable() {
-        const tbody = document.getElementById('products-body');
-        tbody.innerHTML = '';
-        const keys = Object.keys(productsDB);
-        document.getElementById('prod-count').innerText = keys.length;
-
-        keys.forEach(code => {
-            const p = productsDB[code];
-            tbody.innerHTML += `
-                <tr>
-                    <td>${code}</td>
-                    <td>${p.name}</td>
-                    <td>${p.price}</td>
-                    <td><button class="btn btn-sm btn-danger" onclick="deleteProduct('${code}')">حذف</button></td>
-                </tr>
-            `;
-        });
-    }
-
-    // تصدير نسخة احتياطية
-    function exportDB() {
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(productsDB, null, 2));
-        const a = document.createElement('a');
-        a.href = dataStr;
-        a.download = "store_products_backup.json";
-        a.click();
-    }
-
-    // تحميل الجدول عند الفتح
-    renderProductsTable();
+  renderProducts();
 </script>
 
 </body>
