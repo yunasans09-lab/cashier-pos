@@ -33,7 +33,7 @@
     .total-box { font-size: 19px; font-weight: bold; text-align: center; padding: 10px; background: #e8f5e9; color: #1b5e20; border-radius: 8px; margin-top: 10px; }
     .change-box { font-size: 16px; font-weight: bold; text-align: center; padding: 8px; background: #fff3cd; color: #856404; border-radius: 8px; margin-top: 8px; }
     .hidden { display: none !important; }
-    .qty-btn { background: #e9ecef; color: #222; width: 26px; height: 26px; padding: 0; margin: 0 2px; border-radius: 5px; font-size: 14px; }
+    .qty-btn { background: #e9ecef; color: #222; width: 28px; height: 28px; padding: 0; margin: 0 2px; border-radius: 5px; font-size: 15px; }
     .del-btn { background: #dc3545; color: white; padding: 4px 8px; border-radius: 5px; font-size: 12px; width: auto; margin: 0; }
     .login-box { max-width: 380px; margin: 50px auto; text-align: center; }
     .low-stock { color: #dc3545; font-weight: bold; }
@@ -45,14 +45,16 @@
     .stat-card { background: #f8f9fa; padding: 10px; border-radius: 8px; text-align: center; border: 1px solid #e9ecef; }
     .stat-num { font-size: 18px; font-weight: bold; color: #1a73e8; display: block; margin-top: 4px; }
     
-    /* تنسيق عداد الكمية السريع */
-    .qty-selector-box { background: #e8f0fe; border: 1px solid #c2dbfe; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
-    .qty-selector-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .qty-selector-header label { font-weight: bold; color: #174ea6; font-size: 14px; white-space: nowrap; }
-    .qty-selector-header input { width: 85px; text-align: center; font-size: 17px; font-weight: bold; color: #1a73e8; border: 2px solid #1a73e8; margin: 0; padding: 6px; }
-    .preset-btns { display: flex; gap: 5px; margin-top: 8px; }
-    .preset-btn { flex: 1; padding: 6px 0; margin: 0; background: #fff; color: #1a73e8; border: 1px solid #1a73e8; border-radius: 6px; font-size: 13px; }
-    .preset-btn.selected { background: #1a73e8; color: #fff; }
+    /* تصميم جديد واضح وكبير لقائمة الأعداد */
+    .qty-selector-box { background: #eef4ff; border: 2px solid #1a73e8; padding: 12px; border-radius: 12px; margin-bottom: 12px; }
+    .qty-title { font-weight: bold; color: #0d47a1; font-size: 15px; margin-bottom: 8px; display: block; text-align: center; }
+    .qty-stepper { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px; }
+    .step-btn { width: 48px; height: 44px; margin: 0; font-size: 24px; font-weight: bold; border-radius: 10px; background: #1a73e8; color: #fff; display: flex; align-items: center; justify-content: center; }
+    .step-btn.minus { background: #5f6368; }
+    .qty-stepper input { width: 100px; height: 44px; text-align: center; font-size: 22px; font-weight: 900; color: #0d47a1; border: 2px solid #1a73e8; border-radius: 10px; margin: 0; padding: 0; background: #fff; }
+    .preset-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .preset-btn { padding: 10px 0; margin: 0; background: #fff; color: #1a73e8; border: 2px solid #90caf9; border-radius: 8px; font-size: 16px; font-weight: 800; }
+    .preset-btn.selected { background: #1a73e8; color: #fff; border-color: #0d47a1; box-shadow: 0 2px 6px rgba(26,115,232,0.4); }
     .cart-qty-input { width: 45px; text-align: center; padding: 3px; margin: 0; font-weight: bold; border-radius: 5px; border: 1px solid #bbb; }
   </style>
 </head>
@@ -85,19 +87,27 @@
   <!-- 1. شاشة البيع -->
   <div id="pos-section">
     <div class="card">
-      <!-- عداد الكمية المسبق قبل المسح -->
+      <!-- قائمة الأعداد الواضحة والكبيرة -->
       <div class="qty-selector-box">
-        <div class="qty-selector-header">
-          <label for="scan-qty-input">📦 عدد القطع للمسح القادم:</label>
+        <span class="qty-title">📦 حدد الكمية قبل تصوير المنتج:</span>
+        
+        <div class="qty-stepper">
+          <button type="button" class="step-btn" onclick="adjustScanQty(1)">+</button>
           <input type="number" id="scan-qty-input" value="1" min="1" oninput="highlightPreset()">
+          <button type="button" class="step-btn minus" onclick="adjustScanQty(-1)">-</button>
         </div>
-        <div class="preset-btns">
+
+        <div class="preset-grid">
           <button type="button" class="preset-btn selected" onclick="setScanQty(1)">1</button>
           <button type="button" class="preset-btn" onclick="setScanQty(2)">2</button>
+          <button type="button" class="preset-btn" onclick="setScanQty(3)">3</button>
+          <button type="button" class="preset-btn" onclick="setScanQty(4)">4</button>
           <button type="button" class="preset-btn" onclick="setScanQty(5)">5</button>
+          <button type="button" class="preset-btn" onclick="setScanQty(6)">6</button>
           <button type="button" class="preset-btn" onclick="setScanQty(10)">10</button>
           <button type="button" class="preset-btn" onclick="setScanQty(12)">12</button>
           <button type="button" class="preset-btn" onclick="setScanQty(24)">24</button>
+          <button type="button" class="preset-btn" style="background:#ffeaea; color:#c62828; border-color:#ef9a9a;" onclick="setScanQty(1)">تصفير</button>
         </div>
       </div>
 
@@ -358,7 +368,14 @@
     } catch (e) {}
   }
 
-  // --- التحكم بعداد الكمية المسبق ---
+  // --- التحكم بقائمة الأعداد الواضحة ---
+  function adjustScanQty(delta) {
+    const input = document.getElementById('scan-qty-input');
+    const current = parseInt(input.value) || 1;
+    const nextVal = Math.max(1, current + delta);
+    setScanQty(nextVal);
+  }
+
   function setScanQty(val) {
     document.getElementById('scan-qty-input').value = val;
     highlightPreset();
@@ -367,14 +384,16 @@
   function highlightPreset() {
     const currentVal = Number(document.getElementById('scan-qty-input').value);
     document.querySelectorAll('.preset-btn').forEach(btn => {
-      btn.classList.toggle('selected', Number(btn.innerText) === currentVal);
+      const btnNum = Number(btn.innerText);
+      if (!isNaN(btnNum)) {
+        btn.classList.toggle('selected', btnNum === currentVal);
+      }
     });
   }
 
   function consumeScanQty() {
     const input = document.getElementById('scan-qty-input');
     const qty = Math.max(1, parseInt(input.value) || 1);
-    // إرجاع العداد تلقائياً إلى 1 بعد إضافة المنتج
     input.value = 1;
     highlightPreset();
     return qty;
