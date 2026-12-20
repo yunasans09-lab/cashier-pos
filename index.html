@@ -7,35 +7,43 @@
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 15px; background: #f0f2f5; color: #222; }
-    .container { max-width: 550px; margin: auto; }
+    body { margin: 0; padding: 12px; background: #f0f2f5; color: #222; }
+    .container { max-width: 560px; margin: auto; }
     .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    h2 { margin: 0; color: #1a73e8; font-size: 20px; }
-    .card { background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 15px; }
+    h2 { margin: 0; color: #1a73e8; font-size: 19px; }
+    h3 { margin-top: 0; font-size: 16px; color: #333; }
+    .card { background: #fff; padding: 14px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); margin-bottom: 14px; }
     #reader, #inv-reader { width: 100%; border-radius: 8px; overflow: hidden; background: #000; }
-    button { width: 100%; padding: 11px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+    button { width: 100%; padding: 11px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 8px; transition: opacity 0.2s; }
+    button:active { opacity: 0.85; }
     .btn-primary { background: #1a73e8; color: #fff; }
     .btn-danger { background: #dc3545; color: #fff; }
     .btn-success { background: #28a745; color: #fff; }
     .btn-excel { background: #1d6f42; color: #fff; }
+    .btn-whatsapp { background: #25D366; color: #fff; }
+    .btn-secondary { background: #6c757d; color: #fff; }
     .btn-small { width: auto; padding: 6px 12px; font-size: 13px; margin: 0; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 15px; }
-    .tab-btn { flex: 1; padding: 10px 5px; background: #e0e0e0; color: #333; margin-top: 0; font-size: 14px; }
+    .tabs { display: flex; gap: 5px; margin-bottom: 14px; overflow-x: auto; }
+    .tab-btn { flex: 1; padding: 10px 4px; background: #e0e0e0; color: #333; margin-top: 0; font-size: 13px; white-space: nowrap; }
     .tab-btn.active { background: #1a73e8; color: #fff; }
-    input { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
+    input, select { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; background: #fff; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
     th, td { padding: 7px 4px; border-bottom: 1px solid #eee; text-align: center; }
     th { background: #f8f9fa; color: #444; }
-    .total-box { font-size: 20px; font-weight: bold; text-align: center; padding: 12px; background: #e8f5e9; color: #1b5e20; border-radius: 8px; margin-top: 12px; }
+    .total-box { font-size: 19px; font-weight: bold; text-align: center; padding: 10px; background: #e8f5e9; color: #1b5e20; border-radius: 8px; margin-top: 10px; }
+    .change-box { font-size: 16px; font-weight: bold; text-align: center; padding: 8px; background: #fff3cd; color: #856404; border-radius: 8px; margin-top: 8px; }
     .hidden { display: none !important; }
     .qty-btn { background: #e9ecef; color: #222; width: 26px; height: 26px; padding: 0; margin: 0 2px; border-radius: 5px; font-size: 14px; }
     .del-btn { background: #dc3545; color: white; padding: 4px 8px; border-radius: 5px; font-size: 12px; width: auto; margin: 0; }
     .login-box { max-width: 380px; margin: 50px auto; text-align: center; }
     .low-stock { color: #dc3545; font-weight: bold; }
-    .manual-row { display: flex; gap: 6px; margin-top: 8px; }
-    .manual-row input { margin: 0; flex: 1; }
-    .manual-row button { margin: 0; width: auto; padding: 0 15px; }
+    .flex-row { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
+    .flex-row input, .flex-row select { margin: 0; flex: 1; }
+    .flex-row button { margin: 0; width: auto; padding: 10px 14px; }
     .table-scroll { overflow-x: auto; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .stat-card { background: #f8f9fa; padding: 10px; border-radius: 8px; text-align: center; border: 1px solid #e9ecef; }
+    .stat-num { font-size: 18px; font-weight: bold; color: #1a73e8; display: block; margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -46,14 +54,14 @@
   <p style="color: #666; font-size: 13px; margin-top: 0;">أدخل بيانات الدخول للمتابعة</p>
   <input type="text" id="login-user" placeholder="اسم المستخدم">
   <input type="password" id="login-pass" placeholder="كلمة المرور">
-  <button class="btn-primary" onclick="login()">دخول</button>
+  <button class="btn-primary" onclick="login()">دخول للنظام</button>
   <p style="font-size: 12px; color: #888; margin-top: 12px;">البيانات الافتراضية: admin / 1234</p>
 </div>
 
 <!-- النظام الرئيسي -->
 <div id="main-app" class="container hidden">
   <div class="header-bar">
-    <h2>نظام الكاشير والمخزن</h2>
+    <h2 id="store-title">نظام الكاشير الذكي</h2>
     <button class="btn-danger btn-small" onclick="logout()">خروج</button>
   </div>
 
@@ -61,6 +69,7 @@
     <button id="tab-pos-btn" class="tab-btn active" onclick="switchTab('pos')">شاشة البيع</button>
     <button id="tab-inv-btn" class="tab-btn" onclick="switchTab('inv')">المخزن</button>
     <button id="tab-out-btn" class="tab-btn" onclick="switchTab('out')">المواد الخارجة</button>
+    <button id="tab-set-btn" class="tab-btn" onclick="switchTab('set')">الإعدادات</button>
   </div>
 
   <!-- 1. شاشة البيع -->
@@ -69,14 +78,27 @@
       <div id="reader"></div>
       <button id="cam-btn" class="btn-primary" onclick="toggleCamera()">تشغيل الكاميرا للمسح</button>
       
-      <div class="manual-row">
-        <input type="text" id="manual-barcode" placeholder="أو اكتب الباركود يدوياً...">
+      <!-- الإدخال اليدوي للباركود -->
+      <div class="flex-row">
+        <input type="text" id="manual-barcode" placeholder="اكتب رقم الباركود يدوياً...">
         <button class="btn-primary" onclick="addManualBarcode()">إضافة</button>
+      </div>
+
+      <!-- الإضافة السريعة بالاسم -->
+      <div class="flex-row">
+        <select id="quick-product-select">
+          <option value="">-- أو اختر منتجاً بالاسم --</option>
+        </select>
+        <button class="btn-secondary" onclick="addSelectedProduct()">إضافة</button>
       </div>
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0; font-size: 16px;">الفاتورة الحالية</h3>
+      <div class="header-bar" style="margin-bottom: 5px;">
+        <h3 style="margin:0;">الفاتورة الحالية</h3>
+        <button class="btn-danger btn-small" onclick="clearCart()">إفراغ الفاتورة</button>
+      </div>
+
       <div class="table-scroll">
         <table>
           <thead>
@@ -91,16 +113,25 @@
           <tbody id="cart-body"></tbody>
         </table>
       </div>
-      <div class="total-box">المجموع: <span id="grand-total">0</span></div>
-      <button class="btn-success" onclick="checkout()">إتمام البيع وحفظ في السجل</button>
+
+      <!-- الخصم وحساب الباقي -->
+      <div class="flex-row" style="margin-top: 12px;">
+        <input type="number" id="discount-input" placeholder="قيمة الخصم (0)" oninput="renderCart()">
+        <input type="number" id="paid-input" placeholder="المبلغ المدفوع من الزبون" oninput="calculateChange()">
+      </div>
+
+      <div class="total-box">الصافي المطلوب: <span id="grand-total">0</span></div>
+      <div id="change-display" class="change-box hidden">الباقي للزبون: <span id="change-amount">0</span></div>
+
+      <button class="btn-success" onclick="checkout()">✅ إتمام البيع وحفظ في السجل</button>
+      <button id="whatsapp-last-btn" class="btn-whatsapp hidden" onclick="sendLastReceiptWhatsApp()">📲 إرسال آخر فاتورة عبر واتساب</button>
     </div>
   </div>
 
   <!-- 2. شاشة إدارة المنتجات والمخزن -->
   <div id="inv-section" class="hidden">
     <div class="card">
-      <h3 style="margin-top:0; font-size: 16px;">إضافة أو تعديل منتج</h3>
-      
+      <h3>إضافة أو تعديل منتج</h3>
       <div id="inv-reader" style="margin-bottom: 8px;"></div>
       <button id="inv-cam-btn" class="btn-primary" style="margin-bottom: 10px;" onclick="toggleInvCamera()">مسح الباركود بالكاميرا</button>
 
@@ -112,7 +143,8 @@
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0; font-size: 16px;">المواد المتوفرة في المخزن</h3>
+      <h3>المواد المتوفرة في المخزن</h3>
+      <input type="text" id="search-inv" placeholder="🔍 ابحث بالاسم أو الباركود..." oninput="renderProducts()">
       <div class="table-scroll">
         <table>
           <thead>
@@ -134,21 +166,29 @@
   <div id="out-section" class="hidden">
     <div class="card">
       <div class="header-bar">
-        <h3 style="margin:0; font-size: 16px;">سجل المواد الخارجة (المبيعات)</h3>
+        <h3 style="margin:0;">سجل المواد الخارجة (المبيعات)</h3>
         <button class="btn-danger btn-small" onclick="clearSalesLog()">تصفير السجل</button>
       </div>
       
-      <div class="total-box" style="margin-bottom: 10px; font-size: 17px;">
-        إجمالي المبيعات الكلي: <span id="total-sales-sum">0</span>
+      <div class="stat-grid">
+        <div class="stat-card">
+          إجمالي المبيعات
+          <span class="stat-num" id="total-sales-sum">0</span>
+        </div>
+        <div class="stat-card">
+          عدد القطع الخارجة
+          <span class="stat-num" id="total-items-count">0</span>
+        </div>
       </div>
 
       <button class="btn-excel" onclick="exportToExcel()">📥 تصدير الجدول إلى ملف Excel</button>
+      <input type="text" id="search-out" placeholder="🔍 بحث في المبيعات (باسم المادة أو التاريخ)..." oninput="renderOutgoing()" style="margin-top: 10px;">
 
       <div class="table-scroll">
         <table>
           <thead>
             <tr>
-              <th>التاريخ والوقت</th>
+              <th>التاريخ</th>
               <th>الباركود</th>
               <th>المادة</th>
               <th>السعر</th>
@@ -161,14 +201,46 @@
       </div>
     </div>
   </div>
+
+  <!-- 4. الإعدادات والنسخ الاحتياطي -->
+  <div id="set-section" class="hidden">
+    <div class="card">
+      <h3>تخصيص المتجر وبيانات الدخول</h3>
+      <input type="text" id="set-store-name" placeholder="اسم المحل أو المشروع (يظهر في الفواتير)">
+      <input type="text" id="set-user" placeholder="اسم المستخدم الجديد">
+      <input type="password" id="set-pass" placeholder="كلمة المرور الجديدة">
+      <button class="btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+    </div>
+
+    <div class="card">
+      <h3>النسخ الاحتياطي للبيانات</h3>
+      <p style="font-size: 13px; color: #555; margin-top: 0;">احفظ نسخة من منتجاتك ومبيعاتك على هاتفك لضمان عدم ضياعها عند مسح بيانات المتصفح.</p>
+      <button class="btn-success" onclick="backupData()">💾 تحميل نسخة احتياطية (Backup)</button>
+      <div style="margin-top: 12px;">
+        <label style="font-size: 13px; font-weight: bold;">استعادة نسخة احتياطية سابقة:</label>
+        <input type="file" id="restore-file" accept=".json" onchange="restoreData(event)">
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
-  // --- إعدادات تسجيل الدخول ---
-  const VALID_USER = "admin";
-  const VALID_PASS = "1234";
+  // --- إعدادات النظام والدخول ---
+  let appSettings = JSON.parse(localStorage.getItem('pos_settings')) || {
+    storeName: "نظام الكاشير الذكي",
+    user: "admin",
+    pass: "1234"
+  };
+
+  function applySettingsUI() {
+    document.getElementById('store-title').innerText = appSettings.storeName;
+    document.getElementById('set-store-name').value = appSettings.storeName;
+    document.getElementById('set-user').value = appSettings.user;
+    document.getElementById('set-pass').value = appSettings.pass;
+  }
 
   function checkAuth() {
+    applySettingsUI();
     if (sessionStorage.getItem('pos_logged_in') === 'true') {
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('main-app').classList.remove('hidden');
@@ -178,7 +250,7 @@
   function login() {
     const u = document.getElementById('login-user').value.trim();
     const p = document.getElementById('login-pass').value.trim();
-    if (u === VALID_USER && p === VALID_PASS) {
+    if (u === appSettings.user && p === appSettings.pass) {
       sessionStorage.setItem('pos_logged_in', 'true');
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('main-app').classList.remove('hidden');
@@ -196,6 +268,20 @@
     document.getElementById('login-pass').value = "";
   }
 
+  function saveSettings() {
+    const sName = document.getElementById('set-store-name').value.trim();
+    const newUser = document.getElementById('set-user').value.trim();
+    const newPass = document.getElementById('set-pass').value.trim();
+
+    if (!sName || !newUser || !newPass) {
+      return alert("يرجى ملء جميع الحقول!");
+    }
+    appSettings = { storeName: sName, user: newUser, pass: newPass };
+    localStorage.setItem('pos_settings', JSON.stringify(appSettings));
+    applySettingsUI();
+    alert("تم حفظ الإعدادات بنجاح!");
+  }
+
   // --- قاعدة البيانات المحلية ---
   let products = JSON.parse(localStorage.getItem('pos_products')) || {
     "628100000001": { name: "بيبسي", price: 500, stock: 24 },
@@ -204,6 +290,7 @@
 
   let outgoingSales = JSON.parse(localStorage.getItem('pos_outgoing')) || [];
   let cart = [];
+  let lastReceiptText = "";
 
   let html5QrCode = null;
   let isScanning = false;
@@ -217,19 +304,17 @@
     localStorage.setItem('pos_outgoing', JSON.stringify(outgoingSales));
     renderProducts();
     renderOutgoing();
+    updateQuickSelect();
   }
 
   function switchTab(tab) {
     stopCamera();
     stopInvCamera();
 
-    document.getElementById('pos-section').classList.toggle('hidden', tab !== 'pos');
-    document.getElementById('inv-section').classList.toggle('hidden', tab !== 'inv');
-    document.getElementById('out-section').classList.toggle('hidden', tab !== 'out');
-
-    document.getElementById('tab-pos-btn').classList.toggle('active', tab === 'pos');
-    document.getElementById('tab-inv-btn').classList.toggle('active', tab === 'inv');
-    document.getElementById('tab-out-btn').classList.toggle('active', tab === 'out');
+    ['pos', 'inv', 'out', 'set'].forEach(t => {
+      document.getElementById(`${t}-section`).classList.toggle('hidden', tab !== t);
+      document.getElementById(`tab-${t}-btn`).classList.toggle('active', tab === t);
+    });
 
     if (tab === 'inv') renderProducts();
     if (tab === 'out') renderOutgoing();
@@ -285,7 +370,6 @@
     if (decodedText === lastScannedCode && (now - lastScanTime) < 1800) return;
     lastScannedCode = decodedText;
     lastScanTime = now;
-
     handleBarcodeInput(decodedText, true);
   }
 
@@ -295,6 +379,22 @@
     if (!code) return;
     handleBarcodeInput(code, false);
     input.value = "";
+  }
+
+  function updateQuickSelect() {
+    const sel = document.getElementById('quick-product-select');
+    sel.innerHTML = '<option value="">-- أو اختر منتجاً بالاسم --</option>';
+    for (const [barcode, info] of Object.entries(products)) {
+      sel.innerHTML += `<option value="${barcode}">${info.name} (${info.price})</option>`;
+    }
+  }
+
+  function addSelectedProduct() {
+    const barcode = document.getElementById('quick-product-select').value;
+    if (!barcode) return;
+    playBeep();
+    addToCart(barcode);
+    document.getElementById('quick-product-select').value = "";
   }
 
   function handleBarcodeInput(code, fromCamera) {
@@ -388,9 +488,7 @@
 
   function changeQty(index, delta) {
     cart[index].qty += delta;
-    if (cart[index].qty <= 0) {
-      cart.splice(index, 1);
-    }
+    if (cart[index].qty <= 0) cart.splice(index, 1);
     renderCart();
   }
 
@@ -399,14 +497,39 @@
     renderCart();
   }
 
+  function clearCart() {
+    if (cart.length === 0) return;
+    cart = [];
+    document.getElementById('discount-input').value = "";
+    document.getElementById('paid-input').value = "";
+    renderCart();
+  }
+
+  function getNetTotal() {
+    let subTotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    let discount = Number(document.getElementById('discount-input').value) || 0;
+    return Math.max(0, subTotal - discount);
+  }
+
+  function calculateChange() {
+    const netTotal = getNetTotal();
+    const paid = Number(document.getElementById('paid-input').value) || 0;
+    const changeBox = document.getElementById('change-display');
+    if (paid > 0 && netTotal > 0) {
+      const diff = paid - netTotal;
+      changeBox.classList.remove('hidden');
+      document.getElementById('change-amount').innerText = diff >= 0 ? diff.toLocaleString() : `متبقي على الزبون: ${Math.abs(diff).toLocaleString()}`;
+    } else {
+      changeBox.classList.add('hidden');
+    }
+  }
+
   function renderCart() {
     const tbody = document.getElementById('cart-body');
     tbody.innerHTML = "";
-    let total = 0;
 
     cart.forEach((item, index) => {
       const sub = item.price * item.qty;
-      total += sub;
       tbody.innerHTML += `
         <tr>
           <td>${item.name}</td>
@@ -422,7 +545,9 @@
       `;
     });
 
-    document.getElementById('grand-total').innerText = total.toLocaleString();
+    const netTotal = getNetTotal();
+    document.getElementById('grand-total').innerText = netTotal.toLocaleString();
+    calculateChange();
   }
 
   function checkout() {
@@ -430,28 +555,48 @@
 
     const now = new Date();
     const dateStr = now.toLocaleDateString('ar-IQ') + " " + now.toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+    const discount = Number(document.getElementById('discount-input').value) || 0;
+    const netTotal = getNetTotal();
+
+    let receiptLines = [`*فاتورة مبيعات - ${appSettings.storeName}*`, `التاريخ: ${dateStr}`, `------------------`];
 
     cart.forEach(item => {
-      // 1. تسجيل المادة في جدول المواد الخارجة
+      const lineTotal = item.price * item.qty;
+      receiptLines.push(`• ${item.name} (${item.qty} × ${item.price}) = ${lineTotal}`);
+
       outgoingSales.unshift({
         date: dateStr,
         barcode: item.barcode,
         name: item.name,
         price: item.price,
         qty: item.qty,
-        total: item.price * item.qty
+        total: lineTotal
       });
 
-      // 2. إنقاص الكمية من المخزن
       if (products[item.barcode] && typeof products[item.barcode].stock === 'number') {
         products[item.barcode].stock = Math.max(0, products[item.barcode].stock - item.qty);
       }
     });
 
+    receiptLines.push(`------------------`);
+    if (discount > 0) receiptLines.push(`الخصم: ${discount}`);
+    receiptLines.push(`*المجموع الصافي: ${netTotal.toLocaleString()}*`);
+    lastReceiptText = receiptLines.join("\n");
+
     saveToStorage();
-    alert("تم إتمام البيع بنجاح وحفظ المواد في جدول المبيعات! المجموع: " + document.getElementById('grand-total').innerText);
+    alert(`تم إتمام البيع بنجاح!\nالمجموع الصافي: ${netTotal.toLocaleString()}`);
+
     cart = [];
+    document.getElementById('discount-input').value = "";
+    document.getElementById('paid-input').value = "";
+    document.getElementById('whatsapp-last-btn').classList.remove('hidden');
     renderCart();
+  }
+
+  function sendLastReceiptWhatsApp() {
+    if (!lastReceiptText) return;
+    const url = `https://wa.me/?text=${encodeURIComponent(lastReceiptText)}`;
+    window.open(url, '_blank');
   }
 
   // --- إدارة المخزن ---
@@ -475,6 +620,16 @@
     alert("تم حفظ المنتج في المخزن بنجاح!");
   }
 
+  function editProduct(barcode) {
+    const item = products[barcode];
+    if (!item) return;
+    document.getElementById('prod-barcode').value = barcode;
+    document.getElementById('prod-name').value = item.name;
+    document.getElementById('prod-price').value = item.price;
+    document.getElementById('prod-stock').value = item.stock ?? 0;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function deleteProduct(barcode) {
     if (confirm("هل أنت متأكد من حذف هذا المنتج من المخزن؟")) {
       delete products[barcode];
@@ -484,13 +639,16 @@
 
   function renderProducts() {
     const list = document.getElementById('products-list');
+    const query = (document.getElementById('search-inv').value || "").toLowerCase();
     list.innerHTML = "";
+
     for (const [barcode, info] of Object.entries(products)) {
+      if (query && !info.name.toLowerCase().includes(query) && !barcode.includes(query)) continue;
       const stockVal = info.stock ?? 0;
       const stockClass = stockVal <= 3 ? 'low-stock' : '';
       list.innerHTML += `
         <tr>
-          <td>${barcode}</td>
+          <td onclick="editProduct('${barcode}')" style="cursor:pointer; color:#1a73e8; text-decoration:underline;">${barcode}</td>
           <td>${info.name}</td>
           <td>${info.price}</td>
           <td class="${stockClass}">${stockVal}</td>
@@ -503,11 +661,15 @@
   // --- إدارة المواد الخارجة وتصدير Excel ---
   function renderOutgoing() {
     const tbody = document.getElementById('outgoing-body');
+    const query = (document.getElementById('search-out').value || "").toLowerCase();
     tbody.innerHTML = "";
     let totalSum = 0;
+    let totalItems = 0;
 
     outgoingSales.forEach(row => {
+      if (query && !row.name.toLowerCase().includes(query) && !row.date.includes(query) && !row.barcode.includes(query)) return;
       totalSum += row.total;
+      totalItems += row.qty;
       tbody.innerHTML += `
         <tr>
           <td style="font-size:11px;">${row.date}</td>
@@ -521,6 +683,7 @@
     });
 
     document.getElementById('total-sales-sum').innerText = totalSum.toLocaleString();
+    document.getElementById('total-items-count').innerText = totalItems.toLocaleString();
   }
 
   function clearSalesLog() {
@@ -536,13 +699,12 @@
       return alert("لا توجد مواد خارجة مسجلة لتصديرها!");
     }
 
-    // إضافة BOM لدعم الحروف العربية بشكل سليم في برنامج Excel
     let csvContent = "\uFEFF";
     csvContent += "التاريخ والوقت,رقم الباركود,اسم المادة,سعر القطعة,الكمية الخارجة,المجموع الكلي\n";
 
     outgoingSales.forEach(row => {
       const cleanName = `"${row.name.replace(/"/g, '""')}"`;
-      const cleanBarcode = `"\t${row.barcode}"`; // لمنع Excel من تحويل الباركود الطويل إلى صيغة علمية
+      const cleanBarcode = `"\t${row.barcode}"`;
       csvContent += `"${row.date}",${cleanBarcode},${cleanName},${row.price},${row.qty},${row.total}\n`;
     });
 
@@ -558,10 +720,52 @@
     document.body.removeChild(link);
   }
 
+  // --- النسخ الاحتياطي والاستعادة ---
+  function backupData() {
+    const data = {
+      settings: appSettings,
+      products: products,
+      outgoingSales: outgoingSales
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const today = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `نسخة_احتياطية_كاشير_${today}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function restoreData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (data.products) products = data.products;
+        if (data.outgoingSales) outgoingSales = data.outgoingSales;
+        if (data.settings) {
+          appSettings = data.settings;
+          localStorage.setItem('pos_settings', JSON.stringify(appSettings));
+          applySettingsUI();
+        }
+        saveToStorage();
+        alert("تمت استعادة البيانات والنسخة الاحتياطية بنجاح!");
+      } catch (err) {
+        alert("ملف النسخة الاحتياطية غير صالح!");
+      }
+    };
+    reader.readAsText(file);
+  }
+
   // تشغيل الفحص الأولي
   checkAuth();
   renderProducts();
   renderOutgoing();
+  updateQuickSelect();
 </script>
 
 </body>
