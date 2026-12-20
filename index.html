@@ -11,7 +11,7 @@
     .container { max-width: 500px; margin: auto; }
     h2 { text-align: center; margin-bottom: 12px; color: #1a73e8; }
     .card { background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 15px; }
-    #reader { width: 100%; border-radius: 8px; overflow: hidden; background: #000; }
+    #reader, #inv-reader { width: 100%; border-radius: 8px; overflow: hidden; background: #000; }
     button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 8px; }
     .btn-primary { background: #1a73e8; color: #fff; }
     .btn-danger { background: #dc3545; color: #fff; }
@@ -68,10 +68,15 @@
   <div id="inv-section" class="hidden">
     <div class="card">
       <h3 style="margin-top:0;">إضافة أو تعديل منتج</h3>
+      
+      <!-- كاميرا قسم المخزن -->
+      <div id="inv-reader" style="margin-bottom: 8px;"></div>
+      <button id="inv-cam-btn" class="btn-primary" style="margin-bottom: 10px;" onclick="toggleInvCamera()">مسح الباركود بالكاميرا</button>
+
       <input type="text" id="prod-barcode" placeholder="رقم الباركود (امسحه أو اكتبه)">
       <input type="text" id="prod-name" placeholder="اسم المنتج">
       <input type="number" id="prod-price" placeholder="السعر">
-      <button class="btn-primary" onclick="saveProduct()">حفظ في قاعدة البيانات</button>
+      <button class="btn-success" onclick="saveProduct()">حفظ في قاعدة البيانات</button>
     </div>
 
     <div class="card">
@@ -100,6 +105,10 @@
   let cart = [];
   let html5QrCode = null;
   let isScanning = false;
+
+  let invHtml5QrCode = null;
+  let isInvScanning = false;
+
   let lastScannedCode = "";
   let lastScanTime = 0;
 
@@ -109,6 +118,10 @@
   }
 
   function switchTab(tab) {
+    // إيقاف أي كاميرا تعمل عند التنقل بين الأقسام لتجنب التعارض
+    stopCamera();
+    stopInvCamera();
+
     document.getElementById('pos-section').classList.toggle('hidden', tab !== 'pos');
     document.getElementById('inv-section').classList.toggle('hidden', tab !== 'inv');
     document.getElementById('tab-pos-btn').classList.toggle('active', tab === 'pos');
@@ -128,6 +141,7 @@
     } catch (e) {}
   }
 
+  // --- كاميرا شاشة البيع ---
   function stopCamera() {
     if (html5QrCode && isScanning) {
       return html5QrCode.stop().then(() => {
@@ -174,7 +188,6 @@
       playBeep();
       addToCart(decodedText);
     } else {
-      // إيقاف الكاميرا فوراً قبل عرض رسالة إضافة المنتج لمنع تكرار التنبيه
       stopCamera().then(() => {
         setTimeout(() => {
           if (confirm(`الباركود (${decodedText}) غير مسجل في النظام.\nهل تريد إضافته الآن؟`)) {
@@ -189,6 +202,58 @@
     }
   }
 
+  // --- كاميرا قسم المنتجات والمخزن ---
+  function stopInvCamera() {
+    if (invHtml5QrCode && isInvScanning) {
+      return invHtml5QrCode.stop().then(() => {
+        isInvScanning = false;
+        const btn = document.getElementById('inv-cam-btn');
+        btn.innerText = "مسح الباركود بالكاميرا";
+        btn.className = "btn-primary";
+      }).catch(() => {
+        isInvScanning = false;
+      });
+    }
+    return Promise.resolve();
+  }
+
+  function toggleInvCamera() {
+    const btn = document.getElementById('inv-cam-btn');
+    if (!isInvScanning) {
+      invHtml5QrCode = new Html5Qrcode("inv-reader");
+      invHtml5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 150 } },
+        onInvScanSuccess
+      ).then(() => {
+        isInvScanning = true;
+        btn.innerText = "إيقاف الكاميرا";
+        btn.className = "btn-danger";
+      }).catch(err => {
+        alert("تعذر تشغيل الكاميرا. تأكد من إعطاء صلاحية الكاميرا للمتصفح.");
+      });
+    } else {
+      stopInvCamera();
+    }
+  }
+
+  function onInvScanSuccess(decodedText) {
+    playBeep();
+    stopInvCamera().then(() => {
+      document.getElementById('prod-barcode').value = decodedText;
+      if (products[decodedText]) {
+        // إذا كان المنتج موجوداً مسبقاً، يعرض بياناته للتعديل
+        document.getElementById('prod-name').value = products[decodedText].name;
+        document.getElementById('prod-price').value = products[decodedText].price;
+      } else {
+        document.getElementById('prod-name').value = "";
+        document.getElementById('prod-price').value = "";
+      }
+      document.getElementById('prod-name').focus();
+    });
+  }
+
+  // --- إدارة السلة والمنتجات ---
   function addToCart(barcode) {
     const item = cart.find(i => i.barcode === barcode);
     if (item) {
@@ -253,7 +318,7 @@
     document.getElementById('prod-barcode').value = "";
     document.getElementById('prod-name').value = "";
     document.getElementById('prod-price').value = "";
-    alert("تم حفظ المنتج بنجاح!");
+    alert("تم حفظ المنتج بنجاح! يمكنك الآن بيعه من شاشة البيع.");
   }
 
   function deleteProduct(barcode) {
