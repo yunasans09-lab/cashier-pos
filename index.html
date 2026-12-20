@@ -3,130 +3,236 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>كاشير المبيعات</title>
+  <title>نظام الكاشير والمخزن المتكامل</title>
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 15px; background: #f4f6f9; color: #222; }
-    .container { max-width: 500px; margin: auto; }
-    h2 { text-align: center; margin-bottom: 12px; color: #1a73e8; }
-    .card { background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 15px; }
+    body { margin: 0; padding: 15px; background: #f0f2f5; color: #222; }
+    .container { max-width: 550px; margin: auto; }
+    .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    h2 { margin: 0; color: #1a73e8; font-size: 20px; }
+    .card { background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 15px; }
     #reader, #inv-reader { width: 100%; border-radius: 8px; overflow: hidden; background: #000; }
-    button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+    button { width: 100%; padding: 11px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 8px; }
     .btn-primary { background: #1a73e8; color: #fff; }
     .btn-danger { background: #dc3545; color: #fff; }
     .btn-success { background: #28a745; color: #fff; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 15px; }
-    .tab-btn { flex: 1; padding: 10px; background: #e0e0e0; color: #333; margin-top: 0; }
+    .btn-excel { background: #1d6f42; color: #fff; }
+    .btn-small { width: auto; padding: 6px 12px; font-size: 13px; margin: 0; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 15px; }
+    .tab-btn { flex: 1; padding: 10px 5px; background: #e0e0e0; color: #333; margin-top: 0; font-size: 14px; }
     .tab-btn.active { background: #1a73e8; color: #fff; }
     input { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-    th, td { padding: 8px; border-bottom: 1px solid #eee; text-align: center; }
-    th { background: #f8f9fa; }
-    .total-box { font-size: 22px; font-weight: bold; text-align: center; padding: 12px; background: #e8f5e9; color: #1b5e20; border-radius: 8px; margin-top: 12px; }
-    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { padding: 7px 4px; border-bottom: 1px solid #eee; text-align: center; }
+    th { background: #f8f9fa; color: #444; }
+    .total-box { font-size: 20px; font-weight: bold; text-align: center; padding: 12px; background: #e8f5e9; color: #1b5e20; border-radius: 8px; margin-top: 12px; }
+    .hidden { display: none !important; }
+    .qty-btn { background: #e9ecef; color: #222; width: 26px; height: 26px; padding: 0; margin: 0 2px; border-radius: 5px; font-size: 14px; }
     .del-btn { background: #dc3545; color: white; padding: 4px 8px; border-radius: 5px; font-size: 12px; width: auto; margin: 0; }
+    .login-box { max-width: 380px; margin: 50px auto; text-align: center; }
+    .low-stock { color: #dc3545; font-weight: bold; }
+    .manual-row { display: flex; gap: 6px; margin-top: 8px; }
+    .manual-row input { margin: 0; flex: 1; }
+    .manual-row button { margin: 0; width: auto; padding: 0 15px; }
+    .table-scroll { overflow-x: auto; }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <h2>كاشير المبيعات</h2>
+<!-- واجهة تسجيل الدخول -->
+<div id="login-screen" class="login-box card">
+  <h2 style="margin-bottom: 5px;">تسجيل الدخول للكاشير</h2>
+  <p style="color: #666; font-size: 13px; margin-top: 0;">أدخل بيانات الدخول للمتابعة</p>
+  <input type="text" id="login-user" placeholder="اسم المستخدم">
+  <input type="password" id="login-pass" placeholder="كلمة المرور">
+  <button class="btn-primary" onclick="login()">دخول</button>
+  <p style="font-size: 12px; color: #888; margin-top: 12px;">البيانات الافتراضية: admin / 1234</p>
+</div>
+
+<!-- النظام الرئيسي -->
+<div id="main-app" class="container hidden">
+  <div class="header-bar">
+    <h2>نظام الكاشير والمخزن</h2>
+    <button class="btn-danger btn-small" onclick="logout()">خروج</button>
+  </div>
 
   <div class="tabs">
     <button id="tab-pos-btn" class="tab-btn active" onclick="switchTab('pos')">شاشة البيع</button>
-    <button id="tab-inv-btn" class="tab-btn" onclick="switchTab('inv')">المنتجات والمخزن</button>
+    <button id="tab-inv-btn" class="tab-btn" onclick="switchTab('inv')">المخزن</button>
+    <button id="tab-out-btn" class="tab-btn" onclick="switchTab('out')">المواد الخارجة</button>
   </div>
 
-  <!-- شاشة البيع -->
+  <!-- 1. شاشة البيع -->
   <div id="pos-section">
     <div class="card">
       <div id="reader"></div>
       <button id="cam-btn" class="btn-primary" onclick="toggleCamera()">تشغيل الكاميرا للمسح</button>
+      
+      <div class="manual-row">
+        <input type="text" id="manual-barcode" placeholder="أو اكتب الباركود يدوياً...">
+        <button class="btn-primary" onclick="addManualBarcode()">إضافة</button>
+      </div>
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0;">الفاتورة الحالية</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>المنتج</th>
-            <th>السعر</th>
-            <th>الكمية</th>
-            <th>المجموع</th>
-            <th>حذف</th>
-          </tr>
-        </thead>
-        <tbody id="cart-body"></tbody>
-      </table>
+      <h3 style="margin-top:0; font-size: 16px;">الفاتورة الحالية</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>المنتج</th>
+              <th>السعر</th>
+              <th>الكمية</th>
+              <th>المجموع</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="cart-body"></tbody>
+        </table>
+      </div>
       <div class="total-box">المجموع: <span id="grand-total">0</span></div>
-      <button class="btn-success" onclick="checkout()">إتمام البيع / فاتورة جديدة</button>
+      <button class="btn-success" onclick="checkout()">إتمام البيع وحفظ في السجل</button>
     </div>
   </div>
 
-  <!-- شاشة إدارة المنتجات -->
+  <!-- 2. شاشة إدارة المنتجات والمخزن -->
   <div id="inv-section" class="hidden">
     <div class="card">
-      <h3 style="margin-top:0;">إضافة أو تعديل منتج</h3>
+      <h3 style="margin-top:0; font-size: 16px;">إضافة أو تعديل منتج</h3>
       
-      <!-- كاميرا قسم المخزن -->
       <div id="inv-reader" style="margin-bottom: 8px;"></div>
       <button id="inv-cam-btn" class="btn-primary" style="margin-bottom: 10px;" onclick="toggleInvCamera()">مسح الباركود بالكاميرا</button>
 
       <input type="text" id="prod-barcode" placeholder="رقم الباركود (امسحه أو اكتبه)">
       <input type="text" id="prod-name" placeholder="اسم المنتج">
-      <input type="number" id="prod-price" placeholder="السعر">
-      <button class="btn-success" onclick="saveProduct()">حفظ في قاعدة البيانات</button>
+      <input type="number" id="prod-price" placeholder="سعر البيع">
+      <input type="number" id="prod-stock" placeholder="الكمية المتوفرة في المخزن (مثال: 50)">
+      <button class="btn-success" onclick="saveProduct()">حفظ في المخزن</button>
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0;">المنتجات المحفوظة</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>الباركود</th>
-            <th>الاسم</th>
-            <th>السعر</th>
-            <th>إجراء</th>
-          </tr>
-        </thead>
-        <tbody id="products-list"></tbody>
-      </table>
+      <h3 style="margin-top:0; font-size: 16px;">المواد المتوفرة في المخزن</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>الباركود</th>
+              <th>الاسم</th>
+              <th>السعر</th>
+              <th>المخزون</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="products-list"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. جدول المواد الخارجة وتصدير Excel -->
+  <div id="out-section" class="hidden">
+    <div class="card">
+      <div class="header-bar">
+        <h3 style="margin:0; font-size: 16px;">سجل المواد الخارجة (المبيعات)</h3>
+        <button class="btn-danger btn-small" onclick="clearSalesLog()">تصفير السجل</button>
+      </div>
+      
+      <div class="total-box" style="margin-bottom: 10px; font-size: 17px;">
+        إجمالي المبيعات الكلي: <span id="total-sales-sum">0</span>
+      </div>
+
+      <button class="btn-excel" onclick="exportToExcel()">📥 تصدير الجدول إلى ملف Excel</button>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ والوقت</th>
+              <th>الباركود</th>
+              <th>المادة</th>
+              <th>السعر</th>
+              <th>الكمية</th>
+              <th>المجموع</th>
+            </tr>
+          </thead>
+          <tbody id="outgoing-body"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
+  // --- إعدادات تسجيل الدخول ---
+  const VALID_USER = "admin";
+  const VALID_PASS = "1234";
+
+  function checkAuth() {
+    if (sessionStorage.getItem('pos_logged_in') === 'true') {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+    }
+  }
+
+  function login() {
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value.trim();
+    if (u === VALID_USER && p === VALID_PASS) {
+      sessionStorage.setItem('pos_logged_in', 'true');
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+    } else {
+      alert("اسم المستخدم أو كلمة المرور غير صحيحة!");
+    }
+  }
+
+  function logout() {
+    stopCamera();
+    stopInvCamera();
+    sessionStorage.removeItem('pos_logged_in');
+    document.getElementById('main-app').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('login-pass').value = "";
+  }
+
+  // --- قاعدة البيانات المحلية ---
   let products = JSON.parse(localStorage.getItem('pos_products')) || {
-    "628100000001": { name: "بيبسي", price: 500 },
-    "628100000002": { name: "ماء معدني", price: 250 }
+    "628100000001": { name: "بيبسي", price: 500, stock: 24 },
+    "628100000002": { name: "ماء معدني", price: 250, stock: 40 }
   };
 
+  let outgoingSales = JSON.parse(localStorage.getItem('pos_outgoing')) || [];
   let cart = [];
+
   let html5QrCode = null;
   let isScanning = false;
-
   let invHtml5QrCode = null;
   let isInvScanning = false;
-
   let lastScannedCode = "";
   let lastScanTime = 0;
 
   function saveToStorage() {
     localStorage.setItem('pos_products', JSON.stringify(products));
+    localStorage.setItem('pos_outgoing', JSON.stringify(outgoingSales));
     renderProducts();
+    renderOutgoing();
   }
 
   function switchTab(tab) {
-    // إيقاف أي كاميرا تعمل عند التنقل بين الأقسام لتجنب التعارض
     stopCamera();
     stopInvCamera();
 
     document.getElementById('pos-section').classList.toggle('hidden', tab !== 'pos');
     document.getElementById('inv-section').classList.toggle('hidden', tab !== 'inv');
+    document.getElementById('out-section').classList.toggle('hidden', tab !== 'out');
+
     document.getElementById('tab-pos-btn').classList.toggle('active', tab === 'pos');
     document.getElementById('tab-inv-btn').classList.toggle('active', tab === 'inv');
+    document.getElementById('tab-out-btn').classList.toggle('active', tab === 'out');
+
     if (tab === 'inv') renderProducts();
+    if (tab === 'out') renderOutgoing();
   }
 
   function playBeep() {
@@ -149,9 +255,7 @@
         const btn = document.getElementById('cam-btn');
         btn.innerText = "تشغيل الكاميرا للمسح";
         btn.className = "btn-primary";
-      }).catch(() => {
-        isScanning = false;
-      });
+      }).catch(() => { isScanning = false; });
     }
     return Promise.resolve();
   }
@@ -168,7 +272,7 @@
         isScanning = true;
         btn.innerText = "إيقاف الكاميرا";
         btn.className = "btn-danger";
-      }).catch(err => {
+      }).catch(() => {
         alert("تعذر تشغيل الكاميرا. تأكد من إعطاء صلاحية الكاميرا للمتصفح.");
       });
     } else {
@@ -178,31 +282,45 @@
 
   function onScanSuccess(decodedText) {
     const now = Date.now();
-    if (decodedText === lastScannedCode && (now - lastScanTime) < 1800) {
-      return;
-    }
+    if (decodedText === lastScannedCode && (now - lastScanTime) < 1800) return;
     lastScannedCode = decodedText;
     lastScanTime = now;
 
-    if (products[decodedText]) {
+    handleBarcodeInput(decodedText, true);
+  }
+
+  function addManualBarcode() {
+    const input = document.getElementById('manual-barcode');
+    const code = input.value.trim();
+    if (!code) return;
+    handleBarcodeInput(code, false);
+    input.value = "";
+  }
+
+  function handleBarcodeInput(code, fromCamera) {
+    if (products[code]) {
       playBeep();
-      addToCart(decodedText);
+      addToCart(code);
     } else {
-      stopCamera().then(() => {
-        setTimeout(() => {
-          if (confirm(`الباركود (${decodedText}) غير مسجل في النظام.\nهل تريد إضافته الآن؟`)) {
-            switchTab('inv');
-            document.getElementById('prod-barcode').value = decodedText;
-            document.getElementById('prod-name').value = "";
-            document.getElementById('prod-price').value = "";
-            document.getElementById('prod-name').focus();
-          }
-        }, 150);
-      });
+      const promptAdd = () => {
+        if (confirm(`الباركود (${code}) غير مسجل في النظام.\nهل تريد إضافته للمخزن الآن؟`)) {
+          switchTab('inv');
+          document.getElementById('prod-barcode').value = code;
+          document.getElementById('prod-name').value = "";
+          document.getElementById('prod-price').value = "";
+          document.getElementById('prod-stock').value = "10";
+          document.getElementById('prod-name').focus();
+        }
+      };
+      if (fromCamera) {
+        stopCamera().then(() => setTimeout(promptAdd, 150));
+      } else {
+        promptAdd();
+      }
     }
   }
 
-  // --- كاميرا قسم المنتجات والمخزن ---
+  // --- كاميرا قسم المخزن ---
   function stopInvCamera() {
     if (invHtml5QrCode && isInvScanning) {
       return invHtml5QrCode.stop().then(() => {
@@ -210,9 +328,7 @@
         const btn = document.getElementById('inv-cam-btn');
         btn.innerText = "مسح الباركود بالكاميرا";
         btn.className = "btn-primary";
-      }).catch(() => {
-        isInvScanning = false;
-      });
+      }).catch(() => { isInvScanning = false; });
     }
     return Promise.resolve();
   }
@@ -229,7 +345,7 @@
         isInvScanning = true;
         btn.innerText = "إيقاف الكاميرا";
         btn.className = "btn-danger";
-      }).catch(err => {
+      }).catch(() => {
         alert("تعذر تشغيل الكاميرا. تأكد من إعطاء صلاحية الكاميرا للمتصفح.");
       });
     } else {
@@ -242,18 +358,19 @@
     stopInvCamera().then(() => {
       document.getElementById('prod-barcode').value = decodedText;
       if (products[decodedText]) {
-        // إذا كان المنتج موجوداً مسبقاً، يعرض بياناته للتعديل
         document.getElementById('prod-name').value = products[decodedText].name;
         document.getElementById('prod-price').value = products[decodedText].price;
+        document.getElementById('prod-stock').value = products[decodedText].stock ?? 0;
       } else {
         document.getElementById('prod-name').value = "";
         document.getElementById('prod-price').value = "";
+        document.getElementById('prod-stock').value = "";
       }
       document.getElementById('prod-name').focus();
     });
   }
 
-  // --- إدارة السلة والمنتجات ---
+  // --- إدارة السلة والفواتير ---
   function addToCart(barcode) {
     const item = cart.find(i => i.barcode === barcode);
     if (item) {
@@ -265,6 +382,14 @@
         price: Number(products[barcode].price),
         qty: 1
       });
+    }
+    renderCart();
+  }
+
+  function changeQty(index, delta) {
+    cart[index].qty += delta;
+    if (cart[index].qty <= 0) {
+      cart.splice(index, 1);
     }
     renderCart();
   }
@@ -286,7 +411,11 @@
         <tr>
           <td>${item.name}</td>
           <td>${item.price}</td>
-          <td>${item.qty}</td>
+          <td>
+            <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
+            <b>${item.qty}</b>
+            <button class="qty-btn" onclick="changeQty(${index}, -1)">-</button>
+          </td>
           <td>${sub}</td>
           <td><button class="del-btn" onclick="removeFromCart(${index})">X</button></td>
         </tr>
@@ -298,31 +427,56 @@
 
   function checkout() {
     if (cart.length === 0) return alert("الفاتورة فارغة!");
-    alert("تم إتمام البيع بنجاح! المجموع: " + document.getElementById('grand-total').innerText);
+
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('ar-IQ') + " " + now.toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+
+    cart.forEach(item => {
+      // 1. تسجيل المادة في جدول المواد الخارجة
+      outgoingSales.unshift({
+        date: dateStr,
+        barcode: item.barcode,
+        name: item.name,
+        price: item.price,
+        qty: item.qty,
+        total: item.price * item.qty
+      });
+
+      // 2. إنقاص الكمية من المخزن
+      if (products[item.barcode] && typeof products[item.barcode].stock === 'number') {
+        products[item.barcode].stock = Math.max(0, products[item.barcode].stock - item.qty);
+      }
+    });
+
+    saveToStorage();
+    alert("تم إتمام البيع بنجاح وحفظ المواد في جدول المبيعات! المجموع: " + document.getElementById('grand-total').innerText);
     cart = [];
     renderCart();
   }
 
+  // --- إدارة المخزن ---
   function saveProduct() {
     const barcode = document.getElementById('prod-barcode').value.trim();
     const name = document.getElementById('prod-name').value.trim();
     const price = Number(document.getElementById('prod-price').value);
+    const stock = Number(document.getElementById('prod-stock').value) || 0;
 
     if (!barcode || !name || price <= 0) {
-      return alert("يرجى ملء جميع الحقول بشكل صحيح!");
+      return alert("يرجى إدخال الباركود واسم المنتج وسعر صحيح!");
     }
 
-    products[barcode] = { name, price };
+    products[barcode] = { name, price, stock };
     saveToStorage();
 
     document.getElementById('prod-barcode').value = "";
     document.getElementById('prod-name').value = "";
     document.getElementById('prod-price').value = "";
-    alert("تم حفظ المنتج بنجاح! يمكنك الآن بيعه من شاشة البيع.");
+    document.getElementById('prod-stock').value = "";
+    alert("تم حفظ المنتج في المخزن بنجاح!");
   }
 
   function deleteProduct(barcode) {
-    if (confirm("هل أنت متأكد من حذف هذا المنتج؟")) {
+    if (confirm("هل أنت متأكد من حذف هذا المنتج من المخزن؟")) {
       delete products[barcode];
       saveToStorage();
     }
@@ -332,18 +486,82 @@
     const list = document.getElementById('products-list');
     list.innerHTML = "";
     for (const [barcode, info] of Object.entries(products)) {
+      const stockVal = info.stock ?? 0;
+      const stockClass = stockVal <= 3 ? 'low-stock' : '';
       list.innerHTML += `
         <tr>
           <td>${barcode}</td>
           <td>${info.name}</td>
           <td>${info.price}</td>
+          <td class="${stockClass}">${stockVal}</td>
           <td><button class="del-btn" onclick="deleteProduct('${barcode}')">حذف</button></td>
         </tr>
       `;
     }
   }
 
+  // --- إدارة المواد الخارجة وتصدير Excel ---
+  function renderOutgoing() {
+    const tbody = document.getElementById('outgoing-body');
+    tbody.innerHTML = "";
+    let totalSum = 0;
+
+    outgoingSales.forEach(row => {
+      totalSum += row.total;
+      tbody.innerHTML += `
+        <tr>
+          <td style="font-size:11px;">${row.date}</td>
+          <td>${row.barcode}</td>
+          <td>${row.name}</td>
+          <td>${row.price}</td>
+          <td>${row.qty}</td>
+          <td><b>${row.total}</b></td>
+        </tr>
+      `;
+    });
+
+    document.getElementById('total-sales-sum').innerText = totalSum.toLocaleString();
+  }
+
+  function clearSalesLog() {
+    if (outgoingSales.length === 0) return;
+    if (confirm("هل أنت متأكد من مسح جميع سجلات المواد الخارجة؟ يُنصح بتصديرها إلى Excel أولاً.")) {
+      outgoingSales = [];
+      saveToStorage();
+    }
+  }
+
+  function exportToExcel() {
+    if (outgoingSales.length === 0) {
+      return alert("لا توجد مواد خارجة مسجلة لتصديرها!");
+    }
+
+    // إضافة BOM لدعم الحروف العربية بشكل سليم في برنامج Excel
+    let csvContent = "\uFEFF";
+    csvContent += "التاريخ والوقت,رقم الباركود,اسم المادة,سعر القطعة,الكمية الخارجة,المجموع الكلي\n";
+
+    outgoingSales.forEach(row => {
+      const cleanName = `"${row.name.replace(/"/g, '""')}"`;
+      const cleanBarcode = `"\t${row.barcode}"`; // لمنع Excel من تحويل الباركود الطويل إلى صيغة علمية
+      csvContent += `"${row.date}",${cleanBarcode},${cleanName},${row.price},${row.qty},${row.total}\n`;
+    });
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const today = new Date().toISOString().slice(0, 10);
+
+    link.setAttribute("href", url);
+    link.setAttribute("download", `المواد_الخارجة_${today}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  // تشغيل الفحص الأولي
+  checkAuth();
   renderProducts();
+  renderOutgoing();
 </script>
 
 </body>
