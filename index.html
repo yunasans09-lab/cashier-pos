@@ -44,6 +44,16 @@
     .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .stat-card { background: #f8f9fa; padding: 10px; border-radius: 8px; text-align: center; border: 1px solid #e9ecef; }
     .stat-num { font-size: 18px; font-weight: bold; color: #1a73e8; display: block; margin-top: 4px; }
+    
+    /* تنسيق عداد الكمية السريع */
+    .qty-selector-box { background: #e8f0fe; border: 1px solid #c2dbfe; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
+    .qty-selector-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .qty-selector-header label { font-weight: bold; color: #174ea6; font-size: 14px; white-space: nowrap; }
+    .qty-selector-header input { width: 85px; text-align: center; font-size: 17px; font-weight: bold; color: #1a73e8; border: 2px solid #1a73e8; margin: 0; padding: 6px; }
+    .preset-btns { display: flex; gap: 5px; margin-top: 8px; }
+    .preset-btn { flex: 1; padding: 6px 0; margin: 0; background: #fff; color: #1a73e8; border: 1px solid #1a73e8; border-radius: 6px; font-size: 13px; }
+    .preset-btn.selected { background: #1a73e8; color: #fff; }
+    .cart-qty-input { width: 45px; text-align: center; padding: 3px; margin: 0; font-weight: bold; border-radius: 5px; border: 1px solid #bbb; }
   </style>
 </head>
 <body>
@@ -75,6 +85,22 @@
   <!-- 1. شاشة البيع -->
   <div id="pos-section">
     <div class="card">
+      <!-- عداد الكمية المسبق قبل المسح -->
+      <div class="qty-selector-box">
+        <div class="qty-selector-header">
+          <label for="scan-qty-input">📦 عدد القطع للمسح القادم:</label>
+          <input type="number" id="scan-qty-input" value="1" min="1" oninput="highlightPreset()">
+        </div>
+        <div class="preset-btns">
+          <button type="button" class="preset-btn selected" onclick="setScanQty(1)">1</button>
+          <button type="button" class="preset-btn" onclick="setScanQty(2)">2</button>
+          <button type="button" class="preset-btn" onclick="setScanQty(5)">5</button>
+          <button type="button" class="preset-btn" onclick="setScanQty(10)">10</button>
+          <button type="button" class="preset-btn" onclick="setScanQty(12)">12</button>
+          <button type="button" class="preset-btn" onclick="setScanQty(24)">24</button>
+        </div>
+      </div>
+
       <div id="reader"></div>
       <button id="cam-btn" class="btn-primary" onclick="toggleCamera()">تشغيل الكاميرا للمسح</button>
       
@@ -332,6 +358,28 @@
     } catch (e) {}
   }
 
+  // --- التحكم بعداد الكمية المسبق ---
+  function setScanQty(val) {
+    document.getElementById('scan-qty-input').value = val;
+    highlightPreset();
+  }
+
+  function highlightPreset() {
+    const currentVal = Number(document.getElementById('scan-qty-input').value);
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.classList.toggle('selected', Number(btn.innerText) === currentVal);
+    });
+  }
+
+  function consumeScanQty() {
+    const input = document.getElementById('scan-qty-input');
+    const qty = Math.max(1, parseInt(input.value) || 1);
+    // إرجاع العداد تلقائياً إلى 1 بعد إضافة المنتج
+    input.value = 1;
+    highlightPreset();
+    return qty;
+  }
+
   // --- كاميرا شاشة البيع ---
   function stopCamera() {
     if (html5QrCode && isScanning) {
@@ -393,14 +441,16 @@
     const barcode = document.getElementById('quick-product-select').value;
     if (!barcode) return;
     playBeep();
-    addToCart(barcode);
+    const qtyToAdd = consumeScanQty();
+    addToCart(barcode, qtyToAdd);
     document.getElementById('quick-product-select').value = "";
   }
 
   function handleBarcodeInput(code, fromCamera) {
     if (products[code]) {
       playBeep();
-      addToCart(code);
+      const qtyToAdd = consumeScanQty();
+      addToCart(code, qtyToAdd);
     } else {
       const promptAdd = () => {
         if (confirm(`الباركود (${code}) غير مسجل في النظام.\nهل تريد إضافته للمخزن الآن؟`)) {
@@ -471,16 +521,16 @@
   }
 
   // --- إدارة السلة والفواتير ---
-  function addToCart(barcode) {
+  function addToCart(barcode, quantity = 1) {
     const item = cart.find(i => i.barcode === barcode);
     if (item) {
-      item.qty += 1;
+      item.qty += quantity;
     } else {
       cart.push({
         barcode: barcode,
         name: products[barcode].name,
         price: Number(products[barcode].price),
-        qty: 1
+        qty: quantity
       });
     }
     renderCart();
@@ -489,6 +539,16 @@
   function changeQty(index, delta) {
     cart[index].qty += delta;
     if (cart[index].qty <= 0) cart.splice(index, 1);
+    renderCart();
+  }
+
+  function setDirectQty(index, newVal) {
+    const qty = parseInt(newVal);
+    if (isNaN(qty) || qty <= 0) {
+      cart.splice(index, 1);
+    } else {
+      cart[index].qty = qty;
+    }
     renderCart();
   }
 
@@ -502,6 +562,7 @@
     cart = [];
     document.getElementById('discount-input').value = "";
     document.getElementById('paid-input').value = "";
+    setScanQty(1);
     renderCart();
   }
 
@@ -536,7 +597,7 @@
           <td>${item.price}</td>
           <td>
             <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
-            <b>${item.qty}</b>
+            <input type="number" class="cart-qty-input" value="${item.qty}" min="1" onchange="setDirectQty(${index}, this.value)">
             <button class="qty-btn" onclick="changeQty(${index}, -1)">-</button>
           </td>
           <td>${sub}</td>
@@ -589,6 +650,7 @@
     cart = [];
     document.getElementById('discount-input').value = "";
     document.getElementById('paid-input').value = "";
+    setScanQty(1);
     document.getElementById('whatsapp-last-btn').classList.remove('hidden');
     renderCart();
   }
